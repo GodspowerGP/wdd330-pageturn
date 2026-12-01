@@ -1,4 +1,4 @@
-# 📖 PageTurn — Reading Tracker & Author Companion
+# PageTurn — Reading Tracker & Author Companion
 
 **Course:** WDD 330 – Web Frontend Development II  
 **Author:** Ulonna Godspower  
@@ -7,31 +7,37 @@
 
 ---
 
-## 📌 Project Overview
-**PageTurn** is a clean, distraction-free reading tracker and author companion web application built with vanilla JavaScript, contemporary CSS, and live external REST APIs.
+## Project Overview
 
-### 🌟 Key Features (Week 05 Deliverables):
-1. **Open Library REST API Integration:** Dynamic search across millions of books by title, author, or keyword (`BookService.mjs`).
-2. **Subject & Genre Quick Filters:** Quick category browsing (Fiction, Fantasy, Mystery, Science, History, Biography).
-3. **Responsive Book Card Grid:** Displays cover art, title, author, publish year badge, estimated page count, and genre tags.
-4. **Author Companion Modal (Wikipedia REST API):** Instant encyclopedic author summaries and portrait photos right on page without context switching.
-5. **Client-Side Bookshelf Persistence (`StorageService.mjs`):** Persistent personal library in `localStorage` categorized by *Want to Read*, *Currently Reading*, and *Completed*.
-6. **Live Reading Progress Bar:** Interactive page counter with percentage completion and animated visual progress bar.
-7. **Reading Stats Dashboard:** Live overview of total books saved, currently active titles, completed books, and total pages logged.
-8. **Toast Notifications & Accessible Badges:** Instant visual feedback and dynamic navigation badge counters.
+**PageTurn** is a minimalist editorial reading tracker and author companion web application built with vanilla JavaScript, responsive CSS, and live external REST APIs.
+
+### Week 05 Deliverables (Search & Core Bookshelf)
+1. **Open Library REST API Integration (`BookService.mjs`):** Dynamic search across millions of books by title, author, or keyword.
+2. **Subject & Genre Quick Filters:** Category browsing across Fiction, Fantasy, Mystery, Science, History, and Biography.
+3. **Author Companion Modal (`AuthorService.mjs`):** Encyclopedic author summaries and portrait photos pulled from the Wikipedia REST API.
+4. **Client-Side Bookshelf Persistence (`StorageService.mjs`):** Persistent personal library in `localStorage` categorized by *Want to Read*, *Currently Reading*, and *Completed*.
+5. **Reading Progress & Stats Dashboard (`tracker.html`, `tracker.js`):** Interactive page counter, completion percentage bar, and library metrics.
+
+### Week 06 Deliverables (Book Details, Journal & Refinement)
+1. **Dedicated Book Detail Page (`book-detail.html`, `book-detail.js`):** Full-edition view fetching extended descriptions and excerpts via Open Library Works API (`getBookDetails`), paired with inline Wikipedia Author Companion biographies.
+2. **Personal Reading Journal (Notes & Quotes):** Dated note and quote composer stored persistently per book in `localStorage` (`addBookNote`, `deleteBookNote`).
+3. **Bookshelf Live Filtering & Reset (`tracker.html`, `tracker.js`):** Real-time title/author search filter inside the bookshelf alongside a safe library clear action (`clearSavedBooks`).
+4. **Shared Utility Module (`utils.mjs`):** Consolidated escaping, date formatting, modal management, and toast alerts across all views.
+5. **Proposal Triad Design & Unit Tests:** White editorial canvas with Navy Slate, Warm Amber, and Forest Teal palette, `Merriweather` + `Inter` typography, and expanded unit tests (`books.test.mjs`, `storage.test.mjs`).
 
 ---
 
-## 🛠️ Technology Stack
-* **HTML5:** Semantic, accessible markup meeting WCAG AA standards.
-* **CSS3:** Custom responsive layout using Flexbox, CSS Grid, CSS custom properties (variables), and subtle transform animations.
-* **JavaScript (ES6+):** Pure vanilla JavaScript with ES Modules (`.mjs`), `async/await`, Fetch API, and `localStorage`.
+## Technology Stack
+
+* **HTML5:** Semantic, accessible multi-page markup (`index.html`, `tracker.html`, `book-detail.html`).
+* **CSS3:** Responsive layout using Flexbox, CSS Grid, CSS custom properties, frosted glass dock, and keyframe animations.
+* **JavaScript (ES6+):** Pure vanilla JavaScript with ES Modules (`.mjs`), `async/await`, Fetch API with `AbortController`, and `localStorage` / `sessionStorage`.
 * **Bundler & Tooling:** Vite, ESLint, Node.js Test Runner (`node:test`).
 * **Continuous Deployment:** Automated GitHub Pages deployment via GitHub Actions.
 
 ---
 
-## 🚀 Getting Started Locally
+## Getting Started Locally
 
 ```bash
 # Install dependencies

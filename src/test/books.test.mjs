@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getBookCoverUrl, normalizeBookData } from '../js/BookService.mjs';
+import {
+  getBookCoverUrl,
+  normalizeBookData,
+  normalizeWorkDetails,
+} from '../js/BookService.mjs';
 
 test('getBookCoverUrl returns standard Open Library URL when ID exists', () => {
   const url = getBookCoverUrl(8235114, 'M');
@@ -42,4 +46,23 @@ test('normalizeBookData falls back gracefully when fields are absent', () => {
   assert.equal(empty.year, 'Unknown');
   assert.equal(empty.pages, 250);
   assert.ok(empty.coverUrl.startsWith('data:image/svg+xml'));
+});
+
+test('normalizeWorkDetails extracts string and object descriptions cleanly', () => {
+  const workWithObjectDesc = {
+    key: '/works/OL45883W',
+    title: 'Fantastic Mr. Fox',
+    description: { type: '/type/text', value: 'A clever fox outsmarts three farmers.' },
+    first_publish_date: '1970',
+    covers: [8235114],
+    subjects: ['Children', 'Fiction'],
+    excerpts: [{ excerpt: 'Boggis, Bunce, and Bean...' }],
+  };
+
+  const details = normalizeWorkDetails(workWithObjectDesc, 'OL45883W');
+  assert.equal(details.id, 'OL45883W');
+  assert.equal(details.description, 'A clever fox outsmarts three farmers.');
+  assert.equal(details.firstPublishDate, '1970');
+  assert.equal(details.coverLargeUrl, 'https://covers.openlibrary.org/b/id/8235114-L.jpg');
+  assert.equal(details.excerpt, 'Boggis, Bunce, and Bean...');
 });

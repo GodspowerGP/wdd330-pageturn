@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="PageTurn — Detailed book metadata, Wikipedia author companion, and private reading journal."
+    />
+    <title>PageTurn | Book Details &amp; Reading Journal</title>
+    <!-- Proposal Literary Typography: Merriweather & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+
+  <body>
+    <!-- Frosted Liquid Glass Dock -->
+    <header class="dock-wrapper">
+      <nav class="liquid-dock" aria-label="Main Navigation">
+        <a href="./index.html" class="dock-brand">PageTurn</a>
+        <div class="dock-links">
+          <a href="./index.html" class="dock-link">Discover</a>
+          <a href="./tracker.html" class="dock-link">
+            Bookshelf
+            <span id="bookshelf-count-badge" class="dock-badge hide">0</span>
+          </a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="main-content detail-page">
+      <section class="detail-stage" aria-label="Volume Details">
+        <span class="corner-spec corner-tl">EDITION // OPEN LIBRARY WORKS API</span>
+        <span class="corner-spec corner-tr">BIOGRAPHY // WIKIPEDIA COMPANION</span>
+        <span class="corner-spec corner-bl">JOURNAL // NOTES &amp; QUOTES</span>
+        <span class="corner-spec corner-br">ARCHIVE // LOCAL STORAGE</span>
+
+        <div class="detail-container">
+          <div class="detail-breadcrumb">
+            <a href="./index.html" class="back-link">Back to Catalog</a>
+            <a href="./tracker.html" class="back-link">Open Bookshelf</a>
+          </div>
+
+          <div id="book-detail-root" aria-live="polite">
+            <div class="state-message">
+              <div class="spinner"></div>
+              <p>Loading edition metadata and author companion...</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>2026 PageTurn</span>
+        <span>WDD 330 Final Project</span>
+        <span>Ulonna Godspower</span>
+      </div>
+    </footer>
+
+    <script type="module" src="./js/book-detail.js"></script>
+  </body>
+</html>

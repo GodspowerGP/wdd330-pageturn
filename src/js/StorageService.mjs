@@ -1,4 +1,5 @@
 const STORAGE_KEY = 'pageturn_library';
+const PREVIEW_KEY = 'pageturn_preview_books';
 
 export function getSavedBooks() {
   try {
@@ -21,6 +22,10 @@ export function setSavedBooks(books) {
   }
 }
 
+export function clearSavedBooks() {
+  return setSavedBooks([]);
+}
+
 export function isBookSaved(bookId) {
   if (!bookId) return false;
   const books = getSavedBooks();
@@ -31,6 +36,30 @@ export function getSavedBookById(bookId) {
   if (!bookId) return null;
   const books = getSavedBooks();
   return books.find((b) => b.id === bookId) || null;
+}
+
+export function savePreviewBook(book) {
+  if (!book || !book.id || typeof sessionStorage === 'undefined') return;
+  try {
+    const raw = sessionStorage.getItem(PREVIEW_KEY);
+    const cache = raw ? JSON.parse(raw) : {};
+    cache[book.id] = book;
+    sessionStorage.setItem(PREVIEW_KEY, JSON.stringify(cache));
+  } catch {
+    // Ignore sessionStorage quota or private-mode restrictions
+  }
+}
+
+export function getPreviewBook(bookId) {
+  if (!bookId || typeof sessionStorage === 'undefined') return null;
+  try {
+    const raw = sessionStorage.getItem(PREVIEW_KEY);
+    if (!raw) return null;
+    const cache = JSON.parse(raw);
+    return cache[bookId] || null;
+  } catch {
+    return null;
+  }
 }
 
 export function saveBook(book, shelf = 'want') {
@@ -86,13 +115,56 @@ export function updateBookProgress(bookId, currentPage) {
   const book = books.find((b) => b.id === bookId);
   if (!book) return false;
 
-  const current = Math.max(0, Number.parseInt(currentPage, 10) || 0);
+  const maxPages = Number(book.totalPages) || 250;
+  const parsed = Math.max(0, Number.parseInt(currentPage, 10) || 0);
+  const current = Math.min(parsed, maxPages);
+
   book.currentPage = current;
-  if (book.totalPages && current >= book.totalPages) {
+  if (maxPages > 0 && current >= maxPages) {
     book.shelf = 'completed';
   } else if (current > 0 && book.shelf === 'want') {
     book.shelf = 'reading';
   }
+  book.updatedAt = new Date().toISOString();
+  setSavedBooks(books);
+  return true;
+}
+
+export function addBookNote(bookId, text, type = 'note') {
+  const cleanText = String(text || '').trim();
+  if (!bookId || !cleanText) return null;
+
+  const books = getSavedBooks();
+  const book = books.find((b) => b.id === bookId);
+  if (!book) return null;
+
+  if (!Array.isArray(book.notes)) {
+    book.notes = [];
+  }
+
+  const noteEntry = {
+    id: `note_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    type: type === 'quote' ? 'quote' : 'note',
+    text: cleanText,
+    createdAt: new Date().toISOString(),
+  };
+
+  book.notes.unshift(noteEntry);
+  book.updatedAt = new Date().toISOString();
+  setSavedBooks(books);
+  return noteEntry;
+}
+
+export function deleteBookNote(bookId, noteId) {
+  if (!bookId || !noteId) return false;
+  const books = getSavedBooks();
+  const book = books.find((b) => b.id === bookId);
+  if (!book || !Array.isArray(book.notes)) return false;
+
+  const initialLength = book.notes.length;
+  book.notes = book.notes.filter((n) => n.id !== noteId);
+  if (book.notes.length === initialLength) return false;
+
   book.updatedAt = new Date().toISOString();
   setSavedBooks(books);
   return true;

@@ -11,6 +11,7 @@ export default defineConfig({
       input: {
         main: resolve(__dirname, 'src/index.html'),
         tracker: resolve(__dirname, 'src/tracker.html'),
+        bookDetail: resolve(__dirname, 'src/book-detail.html'),
       },
     },
   },

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="PageTurn — Personal bookshelf and reading progress tracker."
+      content="PageTurn — Personal bookshelf, live filter, and reading progress tracker."
     />
     <title>PageTurn | Personal Bookshelf</title>
     <!-- Proposal Literary Typography: Merriweather & Inter -->
@@ -39,14 +39,14 @@
         <span class="corner-spec corner-tl">COLLECTION // PERSONAL ARCHIVE</span>
         <span class="corner-spec corner-tr">STORAGE // SECURE LOCAL ENGINE</span>
         <span class="corner-spec corner-bl">READING METRICS // REAL-TIME</span>
-        <span class="corner-spec corner-br">PROGRESS // ACTIVE LOG</span>
+        <span class="corner-spec corner-br">JOURNAL // NOTES &amp; QUOTES</span>
 
         <div class="edge-masthead" aria-hidden="true">BOOKSHELF</div>
 
         <div class="center-stage">
           <div class="center-console tracker-console">
             <h1 class="center-headline">Reading progress</h1>
-            <p class="center-subhead">Track active volumes, update page milestones, and review completed works</p>
+            <p class="center-subhead">Track active volumes, filter your library, log pages, and keep reading notes</p>
 
             <!-- Minimalist Telemetry Bar with Proposal Triad Palette -->
             <div class="telemetry-grid" aria-label="Reading Statistics">
@@ -68,19 +68,39 @@
               </div>
             </div>
 
-            <!-- Shelf Filter Tabs -->
-            <nav class="shelf-tabs" aria-label="Bookshelf filter tabs">
-              <button type="button" class="shelf-tab active" data-shelf="all">All</button>
-              <button type="button" class="shelf-tab" data-shelf="reading">Reading</button>
-              <button type="button" class="shelf-tab" data-shelf="want">Want to Read</button>
-              <button type="button" class="shelf-tab" data-shelf="completed">Completed</button>
-            </nav>
+            <!-- Live Shelf Search & Controls -->
+            <div class="tracker-controls">
+              <div class="tracker-filter-wrap">
+                <input
+                  type="search"
+                  id="shelf-search-input"
+                  class="search-input"
+                  placeholder="Filter saved books by title or author"
+                  aria-label="Filter saved books"
+                />
+              </div>
+
+              <nav class="shelf-tabs" aria-label="Bookshelf filter tabs">
+                <button type="button" class="shelf-tab active" data-shelf="all">All</button>
+                <button type="button" class="shelf-tab" data-shelf="reading">Reading</button>
+                <button type="button" class="shelf-tab" data-shelf="want">Want to Read</button>
+                <button type="button" class="shelf-tab" data-shelf="completed">Completed</button>
+              </nav>
+            </div>
           </div>
         </div>
       </section>
 
       <!-- Saved Books Gallery -->
       <section class="results-section">
+        <div class="results-header">
+          <h2 class="results-heading">Your Library</h2>
+          <div class="library-header-actions">
+            <span id="library-visible-count" class="results-count">0 volumes</span>
+            <button type="button" id="clear-library-btn" class="btn-secondary hide">Clear Shelf</button>
+          </div>
+        </div>
+
         <div id="bookshelf-grid" class="book-grid" aria-live="polite">
           <!-- Populated dynamically by tracker.js -->
         </div>

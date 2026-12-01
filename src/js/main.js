@@ -1,10 +1,17 @@
-import { getAuthorBio } from './AuthorService.mjs';
 import { getBooksBySubject, searchBooks } from './BookService.mjs';
 import {
   isBookSaved,
   saveBook,
+  savePreviewBook,
   updateHeaderBadge,
 } from './StorageService.mjs';
+import {
+  capitalize,
+  escapeHtml,
+  initModalListeners,
+  showAuthorModal,
+  showToast,
+} from './utils.mjs';
 
 const searchForm = document.getElementById('book-search-form');
 const searchInput = document.getElementById('search-input');
@@ -17,22 +24,6 @@ const modalContent = document.getElementById('modal-content');
 const modalCloseBtn = document.getElementById('modal-close-btn');
 
 let currentBooks = [];
-
-export function showToast(message) {
-  const container = document.getElementById('toast-container');
-  if (!container) return;
-
-  const toast = document.createElement('div');
-  toast.className = 'toast';
-  toast.textContent = message;
-  container.appendChild(toast);
-
-  setTimeout(() => {
-    toast.style.opacity = '0';
-    toast.style.transform = 'translateY(10px)';
-    setTimeout(() => toast.remove(), 300);
-  }, 2800);
-}
 
 function renderBookCards(books) {
   currentBooks = books;
@@ -55,6 +46,7 @@ function renderBookCards(books) {
   resultsGrid.innerHTML = books
     .map((book) => {
       const saved = isBookSaved(book.id);
+      const detailUrl = `./book-detail.html?id=${encodeURIComponent(book.id)}`;
       const subjectTags = (book.subjects || [])
         .slice(0, 3)
         .map((s) => `<span class="subject-tag">${escapeHtml(s)}</span>`)
@@ -62,16 +54,18 @@ function renderBookCards(books) {
 
       return `
       <article class="book-card" data-id="${escapeHtml(book.id)}">
-        <div class="book-cover-wrap">
+        <a href="${detailUrl}" class="book-cover-wrap book-detail-trigger" data-id="${escapeHtml(book.id)}" aria-label="View details for ${escapeHtml(book.title)}">
           <img
             src="${escapeHtml(book.coverUrl)}"
             alt="${escapeHtml(book.title)} cover"
             class="book-cover-img"
             loading="lazy"
           />
-        </div>
+        </a>
         <div class="book-info">
-          <h4 class="book-title" title="${escapeHtml(book.title)}">${escapeHtml(book.title)}</h4>
+          <h4 class="book-title" title="${escapeHtml(book.title)}">
+            <a href="${detailUrl}" class="book-title-link book-detail-trigger" data-id="${escapeHtml(book.id)}">${escapeHtml(book.title)}</a>
+          </h4>
           <p class="book-author">by ${escapeHtml(book.author)}</p>
           <div class="book-meta">
             <span class="meta-pill">${escapeHtml(book.year)}</span>
@@ -88,25 +82,20 @@ function renderBookCards(books) {
                 <option value="completed">Completed</option>
               </select>
               <button type="button" class="btn-save-shelf" data-id="${escapeHtml(book.id)}">
-                ${saved ? '✓ Saved' : '+ Add'}
+                ${saved ? 'Saved' : 'Add'}
               </button>
             </div>
-            <button type="button" class="btn-view-author" data-author="${escapeHtml(book.primaryAuthor)}" data-title="${escapeHtml(book.title)}">
-              Author Companion
-            </button>
+            <div class="card-secondary-actions">
+              <a href="${detailUrl}" class="btn-view-detail book-detail-trigger" data-id="${escapeHtml(book.id)}">Book Details</a>
+              <button type="button" class="btn-view-author" data-author="${escapeHtml(book.primaryAuthor)}" data-title="${escapeHtml(book.title)}">
+                Author Bio
+              </button>
+            </div>
           </div>
         </div>
       </article>`;
     })
     .join('');
-}
-
-function escapeHtml(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
 }
 
 async function handleSearch(query) {
@@ -123,7 +112,7 @@ async function handleSearch(query) {
   try {
     const books = await searchBooks(query, 24);
     renderBookCards(books);
-  } catch (err) {
+  } catch {
     resultsGrid.innerHTML = `
       <div class="state-message">
         <p>Could not connect to Open Library API. Please check your internet connection and try again.</p>
@@ -144,14 +133,14 @@ async function loadCategory(genre) {
     </div>`;
 
   if (resultsHeading) {
-    resultsHeading.textContent = genre === 'all' ? 'Featured Books' : `${capitalize(genre)} Books`;
+    resultsHeading.textContent = genre === 'all' ? 'Featured Works' : `${capitalize(genre)} Works`;
   }
 
   try {
     const subject = genre === 'all' ? 'popular' : genre;
     const books = await getBooksBySubject(subject, 24);
     renderBookCards(books);
-  } catch (err) {
+  } catch {
     resultsGrid.innerHTML = `
       <div class="state-message">
         <p>Could not load books for this genre. Please try again shortly.</p>
@@ -159,45 +148,6 @@ async function loadCategory(genre) {
   }
 }
 
-function capitalize(s) {
-  return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
-}
-
-async function showAuthorModal(authorName, bookTitle) {
-  if (!modalOverlay || !modalContent) return;
-
-  modalContent.innerHTML = `
-    <div style="text-align:center; padding: 2rem 0;">
-      <div class="spinner"></div>
-      <p>Fetching author bio from Wikipedia API for <strong>${escapeHtml(authorName)}</strong>...</p>
-    </div>`;
-  modalOverlay.classList.remove('hide');
-
-  const bio = await getAuthorBio(authorName);
-
-  if (!bio) {
-    modalContent.innerHTML = `
-      <h3 style="font-size:1.3rem; margin-bottom:0.5rem; color:var(--primary);">${escapeHtml(authorName)}</h3>
-      <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1rem;">Author of <em>${escapeHtml(bookTitle)}</em></p>
-      <p>No detailed encyclopedic summary found on Wikipedia for this author name. You can still save this book to your bookshelf!</p>`;
-    return;
-  }
-
-  modalContent.innerHTML = `
-    <div class="modal-header">
-      ${bio.photoUrl ? `<img src="${escapeHtml(bio.photoUrl)}" alt="${escapeHtml(bio.name)}" class="author-avatar" />` : ''}
-      <div>
-        <h3 id="modal-title" style="font-size:1.35rem; color:var(--primary); margin-bottom:0.25rem;">${escapeHtml(bio.name)}</h3>
-        <p style="color:var(--primary-light); font-weight:600; font-size:0.85rem;">${escapeHtml(bio.description)}</p>
-      </div>
-    </div>
-    <div class="modal-body">
-      <p>${escapeHtml(bio.extract)}</p>
-      ${bio.wikiUrl ? `<p><a href="${escapeHtml(bio.wikiUrl)}" target="_blank" rel="noopener noreferrer" class="wiki-link">Read full Wikipedia article</a></p>` : ''}
-    </div>`;
-}
-
-// Event Listeners
 function initListeners() {
   if (searchForm && searchInput) {
     searchForm.addEventListener('submit', (e) => {
@@ -216,6 +166,13 @@ function initListeners() {
 
   if (resultsGrid) {
     resultsGrid.addEventListener('click', (e) => {
+      const detailLink = e.target.closest('.book-detail-trigger');
+      if (detailLink) {
+        const bookId = detailLink.dataset.id;
+        const book = currentBooks.find((b) => b.id === bookId);
+        if (book) savePreviewBook(book);
+      }
+
       const saveBtn = e.target.closest('.btn-save-shelf');
       if (saveBtn) {
         const bookId = saveBtn.dataset.id;
@@ -226,8 +183,10 @@ function initListeners() {
           const shelf = dropdown ? dropdown.value : 'want';
 
           saveBook(book, shelf);
-          saveBtn.textContent = '✓ Saved';
-          showToast(`Saved "${book.title}" to "${shelf === 'reading' ? 'Currently Reading' : shelf === 'completed' ? 'Completed' : 'Want to Read'}"`);
+          saveBtn.textContent = 'Saved';
+          showToast(
+            `Saved "${book.title}" to "${shelf === 'reading' ? 'Currently Reading' : shelf === 'completed' ? 'Completed' : 'Want to Read'}"`,
+          );
         }
       }
 
@@ -235,22 +194,12 @@ function initListeners() {
       if (authorBtn) {
         const author = authorBtn.dataset.author;
         const title = authorBtn.dataset.title;
-        showAuthorModal(author, title);
+        showAuthorModal(modalOverlay, modalContent, author, title);
       }
     });
   }
 
-  if (modalCloseBtn && modalOverlay) {
-    modalCloseBtn.addEventListener('click', () => modalOverlay.classList.add('hide'));
-    modalOverlay.addEventListener('click', (e) => {
-      if (e.target === modalOverlay) modalOverlay.classList.add('hide');
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !modalOverlay.classList.contains('hide')) {
-        modalOverlay.classList.add('hide');
-      }
-    });
-  }
+  initModalListeners(modalOverlay, modalCloseBtn);
 }
 
 // Initial Boot
