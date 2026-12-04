@@ -26,6 +26,9 @@ test('normalizeBookData handles search.json doc objects correctly', () => {
     cover_i: 8235114,
     subject: ['Children', 'Foxes', 'Humorous stories'],
     isbn: ['9780141301068'],
+    ebook_access: 'public',
+    public_scan_b: true,
+    ia: ['fantasticmrfox00dahl'],
   };
 
   const normalized = normalizeBookData(sampleDoc);
@@ -37,6 +40,8 @@ test('normalizeBookData handles search.json doc objects correctly', () => {
   assert.equal(normalized.pages, 96);
   assert.equal(normalized.coverUrl, 'https://covers.openlibrary.org/b/id/8235114-M.jpg');
   assert.equal(normalized.subjects.length, 3);
+  assert.equal(normalized.isReadable, true);
+  assert.equal(normalized.iaId, 'fantasticmrfox00dahl');
 });
 
 test('normalizeBookData falls back gracefully when fields are absent', () => {

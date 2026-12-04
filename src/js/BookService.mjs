@@ -42,6 +42,20 @@ export function normalizeBookData(raw) {
       ? raw.subjects.slice(0, 4).map((s) => (typeof s === 'string' ? s : s.name)).filter(Boolean)
       : [];
   const isbn = Array.isArray(raw.isbn) ? raw.isbn[0] : null;
+  const iaId =
+    raw.lending_identifier_s ||
+    raw.lending_identifier ||
+    raw.availability?.identifier ||
+    (Array.isArray(raw.ia) ? raw.ia[0] : typeof raw.ia === 'string' ? raw.ia : null);
+  const isReadable = Boolean(
+    raw.ebook_access === 'public' ||
+      raw.public_scan_b === true ||
+      raw.public_scan === true ||
+      raw.availability?.is_readable === true,
+  );
+  const ebookAccess =
+    raw.ebook_access ||
+    (isReadable ? 'public' : iaId ? 'borrowable' : 'no_ebook');
 
   return {
     id,
@@ -54,6 +68,9 @@ export function normalizeBookData(raw) {
     coverUrl,
     subjects,
     isbn,
+    iaId,
+    isReadable,
+    ebookAccess,
   };
 }
 
@@ -104,7 +121,7 @@ export async function getBookDetails(workId) {
     const data = await response.json();
     const details = normalizeWorkDetails(data, cleanId);
 
-    // Resolve primary author name if work record provides an author key and caller didn't supply one
+    // Resolve primary author name and any scanned Internet Archive edition ID (ocaid)
     if (Array.isArray(data.authors) && data.authors[0]?.author?.key) {
       try {
         const authorKey = data.authors[0].author.key;
@@ -119,6 +136,20 @@ export async function getBookDetails(workId) {
       } catch {
         // Author resolution is best-effort enhancement
       }
+    }
+
+    try {
+      const editionsRes = await fetch(`${OPEN_LIBRARY_WORKS_URL}/${encodeURIComponent(cleanId)}/editions.json?limit=8`);
+      if (editionsRes.ok) {
+        const editionsJson = await editionsRes.json();
+        const entries = Array.isArray(editionsJson.entries) ? editionsJson.entries : [];
+        const withScan = entries.find((e) => e.ocaid);
+        if (withScan?.ocaid) {
+          details.iaId = withScan.ocaid;
+        }
+      }
+    } catch {
+      // Editions lookup is optional enhancement
     }
 
     return details;

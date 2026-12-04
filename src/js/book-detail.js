@@ -100,6 +100,9 @@ function renderBookDetail(book, workDetails, authorBio) {
   const totalPages = Number(activeBook.totalPages) || Number(activeBook.pages) || 250;
   const currentPage = Number(activeBook.currentPage) || 0;
   const percent = Math.min(100, Math.round((currentPage / totalPages) * 100));
+  const iaId = activeBook.iaId || workDetails?.iaId || null;
+  const openLibraryUrl = `https://openlibrary.org/works/${encodeURIComponent(activeBook.id)}`;
+  const canReadEmbedded = Boolean(activeBook.isReadable && iaId);
 
   document.title = `${activeBook.title} | PageTurn`;
 
@@ -194,6 +197,34 @@ function renderBookDetail(book, workDetails, authorBio) {
           }
         </section>
 
+        <section class="detail-reader-section" aria-label="Read or Borrow Volume">
+          <div class="reader-bar">
+            <div>
+              <h2 class="section-spec">DIGITAL EDITION ACCESS</h2>
+              <p class="reader-status-text">${
+                canReadEmbedded
+                  ? 'Full public-domain text is available to read directly inside PageTurn.'
+                  : 'This edition is protected or borrowable only. Open it on Open Library to preview or borrow with a free library account.'
+              }</p>
+            </div>
+            <div class="reader-actions">
+              ${
+                canReadEmbedded
+                  ? `<button type="button" id="toggle-reader-btn" class="btn-primary btn-compact" aria-expanded="false"><span>Read Full Book</span></button>`
+                  : ''
+              }
+              <a href="${escapeHtml(openLibraryUrl)}" target="_blank" rel="noopener noreferrer" class="btn-view-detail">
+                ${canReadEmbedded ? 'Open on Open Library' : 'Preview / Borrow on Open Library'}
+              </a>
+            </div>
+          </div>
+          ${
+            canReadEmbedded
+              ? `<div id="embedded-reader-wrap" class="embedded-reader-wrap hide" data-embed-url="https://archive.org/embed/${escapeHtml(iaId)}"></div>`
+              : ''
+          }
+        </section>
+
         <section class="detail-author-section" id="detail-author-container">
           ${renderAuthorCompanionHtml(authorBio, activeBook.primaryAuthor || activeBook.author)}
         </section>
@@ -249,6 +280,27 @@ function wireDetailInteractions(currentBook, workDetails, authorBio) {
   const journalForm = document.getElementById('journal-form');
   const journalTextarea = document.getElementById('journal-textarea');
   const journalList = document.getElementById('journal-entries-list');
+  const toggleReaderBtn = document.getElementById('toggle-reader-btn');
+  const readerWrap = document.getElementById('embedded-reader-wrap');
+
+  if (toggleReaderBtn && readerWrap) {
+    toggleReaderBtn.addEventListener('click', () => {
+      const isHidden = readerWrap.classList.contains('hide');
+      if (isHidden) {
+        if (!readerWrap.querySelector('iframe')) {
+          const embedUrl = readerWrap.dataset.embedUrl;
+          readerWrap.innerHTML = `<iframe src="${escapeHtml(embedUrl)}" title="Book Reader for ${escapeHtml(currentBook.title)}" class="book-reader-frame" allowfullscreen loading="lazy"></iframe>`;
+        }
+        readerWrap.classList.remove('hide');
+        toggleReaderBtn.setAttribute('aria-expanded', 'true');
+        toggleReaderBtn.innerHTML = '<span>Close Reader</span>';
+      } else {
+        readerWrap.classList.add('hide');
+        toggleReaderBtn.setAttribute('aria-expanded', 'false');
+        toggleReaderBtn.innerHTML = '<span>Read Full Book</span>';
+      }
+    });
+  }
 
   if (saveBtn && shelfSelect) {
     saveBtn.addEventListener('click', () => {
@@ -345,6 +397,8 @@ async function initBookDetailPage() {
         ? getBookCoverUrl(baseBook.coverId, 'M')
         : workDetails?.coverLargeUrl || baseBook.coverUrl,
     subjects: baseBook.subjects?.length ? baseBook.subjects : workDetails?.subjects || [],
+    iaId: baseBook.iaId || workDetails?.iaId || null,
+    isReadable: Boolean(baseBook.isReadable),
   };
 
   if (!mergedBook.title || mergedBook.title === 'Untitled Book') {

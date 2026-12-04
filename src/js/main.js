@@ -70,6 +70,7 @@ function renderBookCards(books) {
           <div class="book-meta">
             <span class="meta-pill">${escapeHtml(book.year)}</span>
             <span>~${book.pages} pages</span>
+            ${book.isReadable && book.iaId ? '<span class="readable-pill">Read Free</span>' : ''}
           </div>
           <div class="book-subjects">
             ${subjectTags}
