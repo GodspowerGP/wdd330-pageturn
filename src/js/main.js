@@ -63,9 +63,9 @@ function renderBookCards(books) {
           />
         </a>
         <div class="book-info">
-          <h4 class="book-title" title="${escapeHtml(book.title)}">
+          <h3 class="book-title" title="${escapeHtml(book.title)}">
             <a href="${detailUrl}" class="book-title-link book-detail-trigger" data-id="${escapeHtml(book.id)}">${escapeHtml(book.title)}</a>
-          </h4>
+          </h3>
           <p class="book-author">by ${escapeHtml(book.author)}</p>
           <div class="book-meta">
             <span class="meta-pill">${escapeHtml(book.year)}</span>

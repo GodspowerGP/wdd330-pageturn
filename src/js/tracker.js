@@ -106,9 +106,9 @@ function renderBookshelf() {
           />
         </a>
         <div class="book-info">
-          <h4 class="book-title" title="${escapeHtml(book.title)}">
+          <h3 class="book-title" title="${escapeHtml(book.title)}">
             <a href="${detailUrl}" class="book-title-link">${escapeHtml(book.title)}</a>
-          </h4>
+          </h3>
           <p class="book-author">by ${escapeHtml(book.author)}</p>
 
           <!-- Reading Progress Tracker -->

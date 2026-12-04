@@ -40,8 +40,7 @@ export async function getAuthorBio(authorName) {
       photoUrl: data.thumbnail?.source || null,
       wikiUrl: data.content_urls?.desktop?.page || null,
     };
-  } catch (error) {
-    console.warn(`Could not load Wikipedia bio for ${cleaned}:`, error);
+  } catch {
     return null;
   }
 }

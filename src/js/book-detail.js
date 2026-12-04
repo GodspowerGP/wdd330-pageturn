@@ -54,7 +54,7 @@ function renderAuthorCompanionHtml(bio, authorName) {
   if (!bio) {
     return `
       <div class="author-companion-box">
-        <span class="section-spec">AUTHOR COMPANION // WIKIPEDIA</span>
+        <h2 class="section-spec">AUTHOR COMPANION // WIKIPEDIA</h2>
         <h3>${escapeHtml(authorName)}</h3>
         <p class="author-bio-text">No encyclopedic biography match was returned by Wikipedia for "${escapeHtml(authorName)}".</p>
       </div>`;
@@ -62,7 +62,7 @@ function renderAuthorCompanionHtml(bio, authorName) {
 
   return `
     <div class="author-companion-box">
-      <span class="section-spec">AUTHOR COMPANION // WIKIPEDIA</span>
+      <h2 class="section-spec">AUTHOR COMPANION // WIKIPEDIA</h2>
       <div class="author-companion-header">
         ${bio.photoUrl ? `<img src="${escapeHtml(bio.photoUrl)}" alt="${escapeHtml(bio.name)}" class="author-avatar" />` : ''}
         <div>
@@ -185,7 +185,7 @@ function renderBookDetail(book, workDetails, authorBio) {
         }
 
         <section class="detail-synopsis">
-          <span class="section-spec">EDITION SYNOPSIS</span>
+          <h2 class="section-spec">EDITION SYNOPSIS</h2>
           <p>${escapeHtml(description)}</p>
           ${
             workDetails?.excerpt
@@ -200,7 +200,7 @@ function renderBookDetail(book, workDetails, authorBio) {
 
         <section class="detail-journal-section" aria-label="Personal Reading Notes and Quotes">
           <div class="journal-header">
-            <span class="section-spec">PERSONAL JOURNAL // NOTES &amp; QUOTES</span>
+            <h2 class="section-spec">PERSONAL JOURNAL // NOTES &amp; QUOTES</h2>
             <span class="journal-count">${Array.isArray(activeBook.notes) ? activeBook.notes.length : 0} entries</span>
           </div>
 

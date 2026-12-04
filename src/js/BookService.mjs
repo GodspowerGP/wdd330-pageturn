@@ -122,8 +122,7 @@ export async function getBookDetails(workId) {
     }
 
     return details;
-  } catch (error) {
-    console.warn(`Could not load Open Library work details for ${cleanId}:`, error);
+  } catch {
     return null;
   }
 }
@@ -134,9 +133,9 @@ export async function searchBooks(query, limit = 20) {
 
   const url = `${OPEN_LIBRARY_SEARCH_URL}?q=${encodeURIComponent(trimmed)}&limit=${limit}`;
 
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 12000);
     const response = await fetch(url, { signal: controller.signal });
     clearTimeout(timeout);
 
@@ -147,9 +146,8 @@ export async function searchBooks(query, limit = 20) {
     const data = await response.json();
     const docs = Array.isArray(data.docs) ? data.docs : [];
     return docs.map(normalizeBookData).filter(Boolean);
-  } catch (error) {
-    console.error('Error fetching books from Open Library:', error);
-    throw error;
+  } finally {
+    clearTimeout(timeout);
   }
 }
 
@@ -157,9 +155,9 @@ export async function getBooksBySubject(subject, limit = 20) {
   const cleanSubject = String(subject || 'fiction').trim().toLowerCase().replace(/\s+/g, '_');
   const url = `${OPEN_LIBRARY_SUBJECT_URL}/${encodeURIComponent(cleanSubject)}.json?limit=${limit}`;
 
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 12000);
     const response = await fetch(url, { signal: controller.signal });
     clearTimeout(timeout);
 
@@ -170,8 +168,7 @@ export async function getBooksBySubject(subject, limit = 20) {
     const data = await response.json();
     const works = Array.isArray(data.works) ? data.works : [];
     return works.map(normalizeBookData).filter(Boolean);
-  } catch (error) {
-    console.error('Error fetching books by subject:', error);
-    throw error;
+  } finally {
+    clearTimeout(timeout);
   }
 }
